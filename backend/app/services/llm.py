@@ -169,8 +169,13 @@ async def generate_explanation(
     settings,
 ) -> dict:
     """Generate an LLM explanation for a skill execution result.
-    
-    Returns a dict with explanation content and metadata, or error info.
+
+    Returns a dict with status, explanation content, and metadata.
+    The status can be "completed" (with explanation content),
+    "skipped" (when LLM_API_KEY is not configured), or
+    "error" (when LLM request fails).
+    All results have "advisory": True indicating the explanation
+    is advisory-only and grounded in deterministic results.
     """
     if not settings.llm_api_key:
         return {
