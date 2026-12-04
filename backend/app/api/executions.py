@@ -215,7 +215,10 @@ async def explain_execution(
         raise HTTPException(status_code=400, detail="Execution has no result to explain")
 
     input_params = json.loads(execution.input_params)
-    deterministic_result = json.loads(execution.output_result)
+    try:
+        deterministic_result = json.loads(execution.output_result)
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail='Execution result is not valid JSON')
     settings = get_settings()
 
     explanation_result = await generate_explanation(
