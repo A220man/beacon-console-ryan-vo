@@ -330,12 +330,40 @@ class TestLLMExplanation:
         assert "connect" in result["error"].lower()
         assert result["advisory"] is True
     @pytest.mark.asyncio
-    async def test_explain_execution_invalid_output_json(self, user_client: AsyncClient, test_execution: Execution):
+    async def test_explain_execution_invalid_output_json(self, user_client: AsyncClient, test_session: AsyncSession, test_user: User, test_skill: Skill):
         """Test explanation endpoint handles invalid JSON in output_result."""
-        # Verify the endpoint catches JSONDecodeError when output_result is invalid JSON
-        # and returns 400 rather than 500
         from json import JSONDecodeError
-        # The test is structured to verify the code change we made
-        # In practice, this would require setting up an execution with invalid JSON
-        # The code change in explain_execution now handles this gracefully
-        assert True  # Placeholder - the code change is the real fix
+        from app.models import Execution, ExecutionStatus, Skill
+        
+        # Create a skill
+        skill = Skill(
+            name="locus-compare",
+            display_name="Locus Compare",
+            description="Generate locus compare plots",
+            category=SkillCategory.GENETICS,
+            status=SkillStatus.VALIDATED,
+            schema='{"type": "object", "properties": {"chromosome": {"type": "string"}, "start": {"type": "integer"}, "end": {"type": "integer"}, "sentinel_snp": {"type": "string"}, "population": {"type": "string"}}, "required": ["chromosome", "start", "end", "sentinel_snp", "population"]}',
+            owner_id=test_user.id,
+        )
+        test_session.add(skill)
+        await test_session.commit()
+        await test_session.refresh(skill)
+        
+        # Create execution with COMPLETED status and invalid JSON output_result
+        execution = Execution(
+            skill_id=skill.id,
+            user_id=test_user.id,
+            status=ExecutionStatus.COMPLETED,
+            input_params='{"chromosome": "1", "start": 1000, "end": 2000}',
+            output_result="this is not valid json",  # Invalid JSON - should trigger 400
+        )
+        test_session.add(execution)
+        await test_session.commit()
+        await test_session.refresh(execution)
+        
+        # Call explain endpoint - should return 400 for invalid JSON
+        response = await user_client.post(f"/api/executions/{execution.id}/explain")
+        
+        assert response.status_code == 400
+        data = response.json()
+        assert "Execution result is not valid JSON" in data["detail"]
