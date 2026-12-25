@@ -246,6 +246,95 @@ class TestLLMExplanation:
         assert result["advisory"] is True
 
     @pytest.mark.asyncio
+    async def test_generate_explanation_empty_content(self):
+        """Test generate_explanation returns error when LLM returns empty content."""
+        from app.core.config import Settings
+        from app.services.llm import generate_explanation, OpenAICompatibleProvider
+        from unittest.mock import AsyncMock, patch
+        from app.services import LLMResponse
+
+        class MockSettings:
+            llm_api_key = "test-key"
+            llm_provider = "openai-compatible"
+            llm_model = "gpt-4o-mini"
+            llm_base_url = "https://api.openai.com/v1"
+            llm_timeout_seconds = 30
+
+        # Mock the provider's generate method to return a response with empty content
+        with patch.object(OpenAICompatibleProvider, 'generate', new_callable=AsyncMock) as mock_generate:
+            mock_generate.return_value = LLMResponse(content="", provider="openai-compatible", model="gpt-4o-mini")
+
+            result = await generate_explanation(
+                skill_name="locus-compare",
+                skill_display_name="Locus Compare",
+                input_params={"chromosome": "1", "start": 1000, "end": 2000, "sentinel_snp": "rs123", "population": "EUR"},
+                deterministic_result={"status": "completed", "workflow": "locus-compare"},
+                settings=MockSettings(),
+            )
+
+        assert result["status"] == "error"
+        assert result["error"] == "LLM returned empty explanation"
+        assert result["advisory"] is True
+    async def test_generate_explanation_empty_content(self):
+        """Test generate_explanation returns error when LLM returns empty content."""
+        from app.core.config import Settings
+        from app.services.llm import generate_explanation, OpenAICompatibleProvider
+        from unittest.mock import AsyncMock, patch
+        from app.services import LLMResponse
+
+        class MockSettings:
+            llm_api_key = "test-key"
+            llm_provider = "openai-compatible"
+            llm_model = "gpt-4o-mini"
+            llm_base_url = "https://api.openai.com/v1"
+            llm_timeout_seconds = 30
+
+        # Mock the provider's generate method to return a response with empty content
+        with patch.object(OpenAICompatibleProvider, 'generate', new_callable=AsyncMock) as mock_generate:
+            mock_generate.return_value = LLMResponse(content="", provider="openai-compatible", model="gpt-4o-mini")
+
+            result = await generate_explanation(
+                skill_name="locus-compare",
+                skill_display_name="Locus Compare",
+                input_params={"chromosome": "1", "start": 1000, "end": 2000, "sentinel_snp": "rs123", "population": "EUR"},
+                deterministic_result={"status": "completed", "workflow": "locus-compare"},
+                settings=MockSettings(),
+            )
+
+        assert result["status"] == "error"
+        assert result["error"] == "LLM returned empty explanation"
+        assert result["advisory"] is True
+
+    async def test_generate_explanation_empty_content(self):
+        """Test generate_explanation returns error when LLM returns empty content."""
+        from app.core.config import Settings
+        from app.services.llm import generate_explanation, OpenAICompatibleProvider
+        from unittest.mock import AsyncMock, patch
+        from app.services import LLMResponse
+
+        class MockSettings:
+            llm_api_key = "test-key"
+            llm_provider = "openai-compatible"
+            llm_model = "gpt-4o-mini"
+            llm_base_url = "https://api.openai.com/v1"
+            llm_timeout_seconds = 30
+
+        # Mock the provider's generate method to return a response with empty content
+        with patch.object(OpenAICompatibleProvider, 'generate', new_callable=AsyncMock) as mock_generate:
+            mock_generate.return_value = LLMResponse(content="", provider="openai-compatible", model="gpt-4o-mini")
+
+            result = await generate_explanation(
+                skill_name="locus-compare",
+                skill_display_name="Locus Compare",
+                input_params={"chromosome": "1", "start": 1000, "end": 2000, "sentinel_snp": "rs123", "population": "EUR"},
+                deterministic_result={"status": "completed", "workflow": "locus-compare"},
+                settings=MockSettings(),
+            )
+
+        assert result["status"] == "error"
+        assert result["error"] == "LLM returned empty explanation"
+        assert result["advisory"] is True
+    @pytest.mark.asyncio
     async def test_get_llm_provider_factory(self):
         """Test get_llm_provider factory returns correct provider types."""
         from app.services.llm import get_llm_provider, OpenAICompatibleProvider, AnthropicProvider, GeminiProvider

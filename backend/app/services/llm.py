@@ -215,6 +215,12 @@ async def generate_explanation(
 
     try:
         response = await provider.generate(prompt, system_prompt)
+        if not response.content or not response.content.strip():
+            return {
+                "status": "error",
+                "error": "LLM returned empty explanation",
+                "advisory": True,
+            }
         return {
             "status": "completed",
             "explanation": response.content,
